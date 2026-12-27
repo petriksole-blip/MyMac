@@ -9,8 +9,15 @@ jobs:
       - name: Install and Start RustDesk
         run: |
           brew install --cask rustdesk
-          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password ${{ secrets.VNC_PASSWORD }}
-          open -a RustDesk
+          sudo xattr -cr /Applications/RustDesk.app
+          BIN=$(find /Applications/RustDesk.app/Contents/MacOS -maxdepth 1 -type f | head -n 1)
+          mkdir -p ~/Library/Preferences/com.carriez.RustDesk
+          echo "direct-server = 'Y'" > ~/Library/Preferences/com.carriez.RustDesk/RustDesk2.toml
+          sudo "$BIN" --password "${{ secrets.VNC_PASSWORD }}"
+          nohup "$BIN" >/dev/null 2>&1 &
+          sleep 5
+          echo "=== RUSTDESK ID ==="
+          "$BIN" --get-id
 
       - name: Connect Tailscale
         uses: tailscale/github-action@v3
