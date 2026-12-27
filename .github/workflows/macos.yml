@@ -8,9 +8,12 @@ jobs:
     steps:
       - name: Install and Start RustDesk
         run: |
-          brew install --cask rustdesk
-          sudo xattr -cr /Applications/RustDesk.app
-          BIN=$(find /Applications/RustDesk.app/Contents/MacOS -maxdepth 1 -type f | head -n 1)
+          brew install --cask --no-quarantine rustdesk
+          APP_PATH=$(find /Applications -maxdepth 2 -iname "*rustdesk*.app" | head -n 1)
+          echo "Found app at: $APP_PATH"
+          sudo xattr -cr "$APP_PATH"
+          BIN=$(find "$APP_PATH/Contents/MacOS" -maxdepth 1 -type f | head -n 1)
+          echo "Found bin at: $BIN"
           mkdir -p ~/Library/Preferences/com.carriez.RustDesk
           echo "direct-server = 'Y'" > ~/Library/Preferences/com.carriez.RustDesk/RustDesk2.toml
           sudo "$BIN" --password "${{ secrets.VNC_PASSWORD }}"
@@ -33,3 +36,4 @@ jobs:
 
       - name: Keep alive
         run: sleep 21000
+
