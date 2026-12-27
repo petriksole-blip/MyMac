@@ -1,0 +1,28 @@
+name: Cloud macOS RustDesk
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Install and Start RustDesk
+        run: |
+          brew install --cask rustdesk
+          sudo /Applications/RustDesk.app/Contents/MacOS/RustDesk --password ${{ secrets.VNC_PASSWORD }}
+          open -a RustDesk
+
+      - name: Connect Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ""
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          args: --hostname=github-mac
+
+      - name: Show IP
+        run: |
+          echo "=== TAILSCALE IP ==="
+          tailscale ip -4
+
+      - name: Keep alive
+        run: sleep 21000
